@@ -1121,9 +1121,26 @@ if (stability <= 25) {
         : "FIELD NEEDS ADJUSTMENT";
 }
 
+
 function finishGame(won) {
     running = false;
     gameOver = true;
+
+    // Golden celebration particles on victory
+    if (won) {
+        for (let i = 0; i < 70; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 60 + Math.random() * 180;
+
+            particles.push({
+                x: 480,
+                y: 280,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1.5
+            });
+        }
+    }
 
     overlay.classList.remove("hidden");
 
@@ -1145,6 +1162,7 @@ function finishGame(won) {
 
     playTone(won ? 680 : 120, 0.4);
 }
+
 
 function startGame() {
     if (gameOver) {
