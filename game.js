@@ -50,7 +50,7 @@ const levelSettings = {
         description: "Alternate four-pole fields and focus drifting ions through the winding tube."
     },
     2: {
-        target: 15,
+        target: 10,
         energy: 100,
         stability: 100,
         speed: 135,
@@ -62,6 +62,7 @@ const levelSettings = {
 
 const tubePoints = [
     { x: 55, y: 300 },
+
     { x: 180, y: 300 },
     { x: 270, y: 230 },
     { x: 390, y: 230 },
