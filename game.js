@@ -3,23 +3,15 @@ const canvas = document.getElementById("gameCanvas");
 
 const ctx = canvas.getContext("2d");
 
- 
-
 const $ = id => document.getElementById(id);
-
- 
 
 const overlay = $("overlay");
 
 const mainBtn = $("mainBtn");
 
- 
-
 const W = 960;
 
 const H = 600;
-
- 
 
 let running = false;
 
@@ -35,8 +27,6 @@ let elapsed = 0;
 
 let animationFrame = null;
 
- 
-
 let ions = [];
 
 let collectionBursts = [];
@@ -44,8 +34,6 @@ let collectionBursts = [];
 let particles = [];
 
 let dampeners = [];
-
- 
 
 let focused = 0;
 
@@ -63,8 +51,6 @@ let fieldPulse = 0;
 
 let phaseFlash = 0;
 
- 
-
 // Player input versions: every ion requires a fresh phase and pole action.
 
 let phaseInputVersion = 0;
@@ -73,21 +59,15 @@ let poleInputVersion = 0;
 
 let failurePending = false;
 
- 
-
 let beamAngle = 0;
 
 let beamTarget = 0;
 
 let crystalOffset = 0;
 
- 
-
 let soundEnabled = true;
 
 let audioContext = null;
-
- 
 
 const levelSettings = {
 
@@ -129,13 +109,9 @@ const levelSettings = {
 
 };
 
- 
-
 const tubePoints = [
 
     { x: 55, y: 300 },
-
- 
 
     { x: 180, y: 300 },
 
@@ -155,8 +131,6 @@ const tubePoints = [
 
 ];
 
- 
-
 const poles = [
 
     { x: 330, y: 185, name: "P1", pitch: 440 },
@@ -169,21 +143,15 @@ const poles = [
 
 ];
 
- 
-
 function clamp(value, min, max) {
 
     return Math.max(min, Math.min(max, value));
 
 }
 
- 
-
 function playTone(frequency = 440, duration = 0.1) {
 
     if (!soundEnabled) return;
-
- 
 
     try {
 
@@ -191,11 +159,7 @@ function playTone(frequency = 440, duration = 0.1) {
 
         if (!Audio) return;
 
- 
-
         audioContext ||= new Audio();
-
- 
 
         if (audioContext.state === "suspended") {
 
@@ -203,19 +167,13 @@ function playTone(frequency = 440, duration = 0.1) {
 
         }
 
- 
-
         const oscillator = audioContext.createOscillator();
 
         const gain = audioContext.createGain();
 
- 
-
         oscillator.frequency.value = frequency;
 
         oscillator.type = "sine";
-
- 
 
         gain.gain.setValueAtTime(0.035, audioContext.currentTime);
 
@@ -227,13 +185,9 @@ function playTone(frequency = 440, duration = 0.1) {
 
         );
 
- 
-
         oscillator.connect(gain);
 
         gain.connect(audioContext.destination);
-
- 
 
         oscillator.start();
 
@@ -247,25 +201,17 @@ function playTone(frequency = 440, duration = 0.1) {
 
 }
 
- 
-
 function resetLevel(level) {
 
     currentLevel = level;
 
- 
-
     const settings = levelSettings[level];
-
- 
 
     focused = 0;
 
     energy = settings.energy;
 
     stability = settings.stability;
-
- 
 
     elapsed = 0;
 
@@ -274,8 +220,6 @@ function resetLevel(level) {
     beamTarget = 0;
 
     crystalOffset = 0;
-
- 
 
     activePole = 0;
 
@@ -287,15 +231,11 @@ function resetLevel(level) {
 
     phaseFlash = 0;
 
- 
-
     phaseInputVersion = 0;
 
     poleInputVersion = 0;
 
     failurePending = false;
-
- 
 
     ions = [];
 
@@ -304,8 +244,6 @@ function resetLevel(level) {
     particles = [];
 
     dampeners = [];
-
- 
 
     for (let i = 0; i < settings.dampeners; i++) {
 
@@ -329,25 +267,17 @@ function resetLevel(level) {
 
     }
 
- 
-
     for (let i = 0; i < 3; i++) {
 
         spawnIon(i * 0.8);
 
     }
 
- 
-
     $("levelLabel").textContent = "STAGE 0" + level;
-
- 
 
     updateHUD();
 
 }
-
- 
 
 function spawnIon(delay = 0) {
 
@@ -375,8 +305,6 @@ function spawnIon(delay = 0) {
 
         alive: true,
 
- 
-
         // Every ion needs a fresh phase input AND pole input
 
         // while it is inside the quadrupole chamber.
@@ -393,15 +321,11 @@ function spawnIon(delay = 0) {
 
         controlValidated: false,
 
- 
-
         // Prevent one moving dampener from repeatedly damaging
 
         // the same ion.
 
         dampenerHits: [],
-
- 
 
         wallState: "",
 
@@ -413,8 +337,6 @@ function spawnIon(delay = 0) {
 
 }
 
- 
-
 function createCollectionBurst(x, y) {
 
     for (let i = 0; i < 14; i++) {
@@ -422,8 +344,6 @@ function createCollectionBurst(x, y) {
         const angle = Math.random() * Math.PI * 2;
 
         const speed = 40 + Math.random() * 100;
-
- 
 
         collectionBursts.push({
 
@@ -451,21 +371,15 @@ function getTubePosition(progress) {
 
     const segments = tubePoints.length - 1;
 
- 
-
     const value = clamp(progress, 0, 0.9999) * segments;
 
     const index = Math.floor(value);
 
     const t = value - index;
 
- 
-
     const a = tubePoints[index];
 
     const b = tubePoints[index + 1];
-
- 
 
     return {
 
@@ -477,13 +391,9 @@ function getTubePosition(progress) {
 
 }
 
- 
-
 function isCorrectPole() {
 
     const positivePhase = alternating;
-
- 
 
     return positivePhase
 
@@ -493,13 +403,9 @@ function isCorrectPole() {
 
 }
 
- 
-
 function triggerWrongCombination(ion) {
 
     if (failurePending || !ion || !ion.alive) return;
-
- 
 
     failurePending = true;
 
@@ -509,25 +415,17 @@ function triggerWrongCombination(ion) {
 
     ion.wallDirection = Math.sign(ion.offset || 1);
 
- 
-
     // Make the ion visibly deflect toward the chamber wall.
 
     ion.offsetVelocity = ion.wallDirection * 150;
-
- 
 
     playTone(145, 0.3);
 
 }
 
- 
-
 function triggerWallMiss(ion) {
 
     if (!ion || !ion.alive || ion.wallState) return;
-
- 
 
     ion.wallState = "miss";
 
@@ -537,15 +435,11 @@ function triggerWallMiss(ion) {
 
     ion.offsetVelocity = ion.wallDirection * 120;
 
- 
-
     stability = Math.max(0, stability - 12);
 
     playTone(190, 0.16);
 
 }
-
- 
 
 function updateIon(ion, dt) {
 
@@ -556,8 +450,6 @@ function updateIon(ion, dt) {
         return;
 
     }
-
- 
 
     // Show a short wall-impact/deflection animation before the ion
 
@@ -571,19 +463,13 @@ function updateIon(ion, dt) {
 
         ion.x -= 28 * dt;
 
- 
-
         ion.trail.push({ x: ion.x, y: ion.y });
 
         if (ion.trail.length > 12) ion.trail.shift();
 
- 
-
         if (ion.wallTimer <= 0) {
 
             ion.alive = false;
-
- 
 
             if (ion.wallState === "wrong") {
 
@@ -597,31 +483,19 @@ function updateIon(ion, dt) {
 
     }
 
- 
-
     if (failurePending) return;
 
- 
-
     const settings = levelSettings[currentLevel];
-
- 
 
     ion.progress += dt * settings.speed / 900;
 
     const position = getTubePosition(ion.progress);
 
- 
-
     ion.phase += dt * 3;
-
- 
 
     const insideChamber =
 
         position.x > 190 && position.x < 520;
-
- 
 
     // Record the input versions when this ion first enters the chamber.
 
@@ -635,8 +509,6 @@ function updateIon(ion, dt) {
 
     }
 
- 
-
     if (insideChamber) {
 
         if (phaseInputVersion > ion.phaseVersionAtEntry) {
@@ -645,55 +517,45 @@ function updateIon(ion, dt) {
 
         }
 
- 
-
         if (poleInputVersion > ion.poleVersionAtEntry) {
 
             ion.poleInputSeen = true;
 
         }
 
- 
+        // A correct live phase/pole pairing focuses the ion immediately.
 
-        // Both controls must be actively used for this ion.
+        // This also allows the player to set the correct controls just
 
-        if (ion.phaseInputSeen && ion.poleInputSeen) {
+        // before an ion reaches the chamber instead of missing its entry.
 
-            if (!isCorrectPole()) {
-
-                triggerWrongCombination(ion);
-
-                return;
-
-            }
-
- 
+        if (isCorrectPole()) {
 
             ion.controlValidated = true;
 
-        }
+        } else if (ion.phaseInputSeen && ion.poleInputSeen) {
 
- 
+            // A deliberately completed but incorrect pairing is a mistake.
+
+            triggerWrongCombination(ion);
+
+            return;
+
+        }
 
         if (ion.controlValidated) {
 
             ion.focusCharge = Math.min(1.5, ion.focusCharge + dt * 1.5);
 
- 
-
             const pole = poles[activePole];
 
             const pitchStrength = clamp(pole.pitch / 587, 0.5, 1);
 
- 
-
             ion.offsetVelocity +=
 
-                -ion.offset * 13 * pitchStrength * dt;
+                -ion.offset * 30 * pitchStrength * dt;
 
- 
-
-            ion.offsetVelocity *= Math.pow(0.82, dt * 60);
+            ion.offsetVelocity *= Math.pow(0.62, dt * 60);
 
         } else {
 
@@ -703,13 +565,11 @@ function updateIon(ion, dt) {
 
             ion.offsetVelocity +=
 
-                Math.sign(ion.offset || 1) * 90 * dt;
+                Math.sign(ion.offset || 1) * 18 * dt;
 
         }
 
     }
-
- 
 
     ion.offsetVelocity *= Math.pow(0.90, dt * 60);
 
@@ -717,29 +577,21 @@ function updateIon(ion, dt) {
 
     ion.offset = clamp(ion.offset, -85, 85);
 
- 
-
     const wobble = Math.sin(ion.phase) * 1.5;
-
- 
 
     ion.x = position.x;
 
     ion.y = position.y + ion.offset + wobble;
 
- 
-
     ion.trail.push({ x: ion.x, y: ion.y });
 
     if (ion.trail.length > 12) ion.trail.shift();
-
- 
 
     // A correctly controlled ion is held near the centre. An
 
     // uncontrolled ion can hit the chamber wall.
 
-    if (insideChamber && Math.abs(ion.offset) > 48) {
+    if (insideChamber && Math.abs(ion.offset) > 76) {
 
         triggerWallMiss(ion);
 
@@ -747,27 +599,21 @@ function updateIon(ion, dt) {
 
     }
 
- 
-
     if (ion.progress >= 1) {
 
         if (
 
             ion.controlValidated &&
 
-            ion.focusCharge >= 0.25 &&
+            ion.focusCharge >= 0.08 &&
 
-            Math.abs(ion.offset) < 42
+            Math.abs(ion.offset) < 76
 
         ) {
 
             focused++;
 
- 
-
             createCollectionBurst(ion.x, ion.y);
-
- 
 
             for (let i = 0; i < 12; i++) {
 
@@ -787,8 +633,6 @@ function updateIon(ion, dt) {
 
             }
 
- 
-
             playTone(760, 0.22);
 
             ion.alive = false;
@@ -807,49 +651,33 @@ function updateIon(ion, dt) {
 
 }
 
- 
-
 function updateDampeners(dt) {
 
     dampeners.forEach((d, index) => {
 
         d.phase += dt * d.speed;
 
- 
-
         d.x = 570 + Math.sin(d.phase) * 110;
 
         d.y = 300 + Math.cos(d.phase * 1.3) * 68;
 
- 
-
         d.active = Math.sin(d.phase * 2.2) > -0.15;
 
- 
-
         if (!d.active) return;
-
- 
 
         ions.forEach(ion => {
 
             if (ion.delay > 0 || !ion.alive || ion.wallState) return;
 
- 
-
             // A correctly focused ion is protected from all dampeners.
 
             if (ion.controlValidated) return;
-
- 
 
             const dx = ion.x - d.x;
 
             const dy = ion.y - d.y;
 
             const distance = Math.hypot(dx, dy);
-
- 
 
             if (
 
@@ -875,8 +703,6 @@ function updateDampeners(dt) {
 
 }
 
- 
-
 function updateCrystal(dt) {
 
     // Crystal-beam balancing has been replaced by focus stability.
@@ -891,8 +717,6 @@ function updateCrystal(dt) {
 
 }
 
- 
-
 function updateParticles(dt) {
 
     particles.forEach(p => {
@@ -905,21 +729,13 @@ function updateParticles(dt) {
 
     });
 
- 
-
     particles = particles.filter(p => p.life > 0);
 
 }
 
- 
-
- 
-
 function update(dt) {
 
     if (!running || paused || gameOver) return;
-
- 
 
     elapsed += dt;
 
@@ -927,11 +743,7 @@ function update(dt) {
 
     fieldPulse = Math.max(0, fieldPulse - dt * 1.8);
 
- 
-
     energy = Math.max(0, energy - dt * 0.4);
-
- 
 
     // During a wrong-combination impact animation, freeze the other
 
@@ -951,21 +763,15 @@ function update(dt) {
 
     }
 
- 
-
     ions.forEach(ion => updateIon(ion, dt));
 
     updateDampeners(dt);
 
     ions = ions.filter(ion => ion.alive);
 
- 
-
     updateCrystal(dt);
 
     updateParticles(dt);
-
- 
 
     collectionBursts.forEach(particle => {
 
@@ -981,15 +787,11 @@ function update(dt) {
 
     });
 
- 
-
     collectionBursts = collectionBursts.filter(
 
         particle => particle.life > 0
 
     );
-
- 
 
     // Maintain up to three ions in flight until the target is reached.
 
@@ -1005,13 +807,9 @@ function update(dt) {
 
     }
 
- 
-
     stability = clamp(stability, 0, 100);
 
     energy = clamp(energy, 0, 100);
-
- 
 
     if (stability <= 0 || energy <= 0) {
 
@@ -1021,8 +819,6 @@ function update(dt) {
 
     }
 
- 
-
     if (focused >= levelSettings[currentLevel].target) {
 
         finishGame(true);
@@ -1031,13 +827,9 @@ function update(dt) {
 
     }
 
- 
-
     updateHUD();
 
 }
-
- 
 
 function drawBackground() {
 
@@ -1045,13 +837,9 @@ function drawBackground() {
 
     ctx.fillRect(0, 0, W, H);
 
- 
-
     ctx.strokeStyle = "#183047";
 
     ctx.lineWidth = 1;
-
- 
 
     for (let x = 0; x < W; x += 40) {
 
@@ -1065,8 +853,6 @@ function drawBackground() {
 
     }
 
- 
-
     for (let y = 0; y < H; y += 40) {
 
         ctx.beginPath();
@@ -1079,8 +865,6 @@ function drawBackground() {
 
     }
 
- 
-
     ctx.fillStyle = "#112b3e";
 
     ctx.beginPath();
@@ -1088,8 +872,6 @@ function drawBackground() {
     ctx.arc(330, 275, 125, 0, Math.PI * 2);
 
     ctx.fill();
-
- 
 
     ctx.strokeStyle = "#38556c";
 
@@ -1099,15 +881,11 @@ function drawBackground() {
 
 }
 
- 
-
 function drawAmphitheater() {
 
     ctx.strokeStyle = "#233d52";
 
     ctx.lineWidth = 4;
-
- 
 
     for (let i = 0; i < 5; i++) {
 
@@ -1119,15 +897,11 @@ function drawAmphitheater() {
 
     }
 
- 
-
     ctx.fillStyle = "#d5b16c";
 
     ctx.font = "12px Orbitron";
 
     ctx.fillText("MARIMBA AMPHITHEATER", 45, 55);
-
- 
 
     ctx.fillStyle = "#7b99b1";
 
@@ -1137,19 +911,13 @@ function drawAmphitheater() {
 
 }
 
- 
-
 function drawTube() {
 
     ctx.lineCap = "round";
 
     ctx.lineJoin = "round";
 
- 
-
     ctx.beginPath();
-
- 
 
     tubePoints.forEach((p, i) => {
 
@@ -1159,15 +927,11 @@ function drawTube() {
 
     });
 
- 
-
     ctx.strokeStyle = "#07101b";
 
     ctx.lineWidth = 37;
 
     ctx.stroke();
-
- 
 
     ctx.strokeStyle = "#46647c";
 
@@ -1175,15 +939,11 @@ function drawTube() {
 
     ctx.stroke();
 
- 
-
     ctx.strokeStyle = "#1d3448";
 
     ctx.lineWidth = 18;
 
     ctx.stroke();
-
- 
 
     ctx.setLineDash([7, 10]);
 
@@ -1195,8 +955,6 @@ function drawTube() {
 
     ctx.setLineDash([]);
 
- 
-
     ctx.fillStyle = "#a8d5e8";
 
     ctx.beginPath();
@@ -1204,8 +962,6 @@ function drawTube() {
     ctx.arc(900, 300, 15, 0, Math.PI * 2);
 
     ctx.fill();
-
- 
 
     ctx.fillStyle = "#17334a";
 
@@ -1217,15 +973,11 @@ function drawTube() {
 
 }
 
- 
-
 function drawQuadrupole() {
 
     ctx.save();
 
     ctx.translate(330, 275);
-
- 
 
     ctx.strokeStyle = alternating ? "#e7b76d" : "#67c6e9";
 
@@ -1233,15 +985,11 @@ function drawQuadrupole() {
 
     ctx.globalAlpha = 0.7;
 
- 
-
     for (let i = 0; i < 4; i++) {
 
         ctx.save();
 
         ctx.rotate(i * Math.PI / 2);
-
- 
 
         ctx.beginPath();
 
@@ -1249,17 +997,11 @@ function drawQuadrupole() {
 
         ctx.stroke();
 
- 
-
         ctx.restore();
 
     }
 
- 
-
     ctx.globalAlpha = 1;
-
- 
 
     ctx.beginPath();
 
@@ -1269,13 +1011,9 @@ function drawQuadrupole() {
 
     ctx.fill();
 
- 
-
     ctx.strokeStyle = "#a2c9dc";
 
     ctx.stroke();
-
- 
 
     ctx.fillStyle = "#f1ca83";
 
@@ -1284,8 +1022,6 @@ function drawQuadrupole() {
     ctx.textAlign = "center";
 
     ctx.fillText("Q", 0, 4);
-
- 
 
     if (fieldPulse > 0) {
 
@@ -1301,15 +1037,11 @@ function drawQuadrupole() {
 
         ctx.shadowColor = ctx.strokeStyle;
 
- 
-
         ctx.beginPath();
 
         ctx.arc(0, 0, 55 + (1 - fieldPulse) * 75, 0, Math.PI * 2);
 
         ctx.stroke();
-
- 
 
         ctx.restore();
 
@@ -1321,8 +1053,6 @@ if (phaseFlash > 0) {
 
     ctx.save();
 
- 
-
     ctx.globalAlpha = phaseFlash * 0.35;
 
     ctx.fillStyle = alternating ? "#e9bd71" : "#72d7ed";
@@ -1331,15 +1061,11 @@ if (phaseFlash > 0) {
 
     ctx.shadowColor = ctx.fillStyle;
 
- 
-
     ctx.beginPath();
 
     ctx.arc(0, 0, 100 + (1 - phaseFlash) * 45, 0, Math.PI * 2);
 
     ctx.fill();
-
- 
 
     ctx.restore();
 
@@ -1347,13 +1073,9 @@ if (phaseFlash > 0) {
 
     ctx.restore();
 
- 
-
     poles.forEach((pole, index) => {
 
         const selected = activePole === index;
-
- 
 
         const phaseMatch = alternating
 
@@ -1361,19 +1083,13 @@ if (phaseFlash > 0) {
 
             : index === 1 || index === 3;
 
- 
-
         const active = selected && phaseMatch;
 
         if (active) {
 
     ctx.save();
 
- 
-
     const pulse = 0.5 + Math.sin(elapsed * 5) * 0.5;
-
- 
 
     ctx.beginPath();
 
@@ -1391,8 +1107,6 @@ if (phaseFlash > 0) {
 
     );
 
- 
-
     ctx.strokeStyle = "#80e7a5";
 
     ctx.globalAlpha = 0.25 + pulse * 0.35;
@@ -1405,19 +1119,13 @@ if (phaseFlash > 0) {
 
     ctx.stroke();
 
- 
-
     ctx.restore();
 
 }
 
- 
-
         ctx.beginPath();
 
         ctx.arc(pole.x, pole.y, selected ? 19 : 13, 0, Math.PI * 2);
-
- 
 
         ctx.fillStyle = active
 
@@ -1433,8 +1141,6 @@ if (phaseFlash > 0) {
 
                     : "#426f8c";
 
- 
-
         ctx.shadowBlur = selected ? 24 : phaseMatch ? 13 : 5;
 
         ctx.shadowColor = active ? "#80e7a5" : "#67c6e9";
@@ -1443,15 +1149,11 @@ if (phaseFlash > 0) {
 
         ctx.shadowBlur = 0;
 
- 
-
         ctx.strokeStyle = selected ? "#ffffff" : "#8ab8d0";
 
         ctx.lineWidth = selected ? 2 : 1;
 
         ctx.stroke();
-
- 
 
         ctx.fillStyle = "#071827";
 
@@ -1463,11 +1165,7 @@ if (phaseFlash > 0) {
 
     });
 
- 
-
     ctx.textAlign = "left";
-
- 
 
     ctx.fillStyle = isCorrectPole() ? "#80e7a5" : "#f18b91";
 
@@ -1485,27 +1183,19 @@ if (phaseFlash > 0) {
 
 }
 
- 
-
 function drawIons() {
 
     ions.forEach(ion => {
 
         if (ion.delay > 0) return;
 
- 
-
         ion.trail.forEach((point, index) => {
 
             const alpha = (index + 1) / ion.trail.length;
 
- 
-
             ctx.beginPath();
 
             ctx.arc(point.x, point.y, 2 + alpha * 2, 0, Math.PI * 2);
-
- 
 
             ctx.fillStyle = `rgba(74, 223, 255, ${alpha * 0.45})`;
 
@@ -1513,13 +1203,9 @@ function drawIons() {
 
         });
 
- 
-
         ctx.beginPath();
 
         ctx.arc(ion.x, ion.y, ion.radius, 0, Math.PI * 2);
-
- 
 
         ctx.fillStyle = "#80e7ff";
 
@@ -1530,8 +1216,6 @@ function drawIons() {
         ctx.fill();
 
         ctx.shadowBlur = 0;
-
- 
 
         ctx.strokeStyle = "#d5faff";
 
@@ -1549,11 +1233,7 @@ function drawCollectionBursts() {
 
         const alpha = particle.life / particle.maxLife;
 
- 
-
         ctx.save();
-
- 
 
         ctx.globalAlpha = alpha;
 
@@ -1562,8 +1242,6 @@ function drawCollectionBursts() {
         ctx.shadowBlur = 15;
 
         ctx.shadowColor = "#e9bd71";
-
- 
 
         ctx.beginPath();
 
@@ -1583,15 +1261,11 @@ function drawCollectionBursts() {
 
         ctx.fill();
 
- 
-
         ctx.restore();
 
     });
 
 }
-
- 
 
 function drawDampeners() {
 
@@ -1601,11 +1275,7 @@ function drawDampeners() {
 
         ctx.translate(d.x, d.y);
 
- 
-
         const pulse = 0.5 + Math.sin(elapsed * 6 + d.x) * 0.5;
-
- 
 
         ctx.strokeStyle = d.active ? "#f18b91" : "#6e6476";
 
@@ -1613,15 +1283,11 @@ function drawDampeners() {
 
         ctx.lineWidth = 3;
 
- 
-
         // Warning pulse ring
 
         if (d.active) {
 
             ctx.save();
-
- 
 
             ctx.globalAlpha = 0.3 + pulse * 0.5;
 
@@ -1632,8 +1298,6 @@ function drawDampeners() {
             ctx.shadowBlur = 15 + pulse * 12;
 
             ctx.shadowColor = "#ff6878";
-
- 
 
             ctx.beginPath();
 
@@ -1653,13 +1317,9 @@ function drawDampeners() {
 
             ctx.stroke();
 
- 
-
             ctx.restore();
 
         }
-
- 
 
         ctx.beginPath();
 
@@ -1668,8 +1328,6 @@ function drawDampeners() {
         ctx.fill();
 
         ctx.stroke();
-
- 
 
         ctx.beginPath();
 
@@ -1683,19 +1341,11 @@ function drawDampeners() {
 
         ctx.stroke();
 
- 
-
         ctx.restore();
 
     });
 
 }
-
- 
-
- 
-
- 
 
 function drawCrystalBeam() {
 
@@ -1711,11 +1361,7 @@ function drawCrystalBeam() {
 
     const fillWidth = barWidth * clamp(stability / 100, 0, 1);
 
- 
-
     ctx.save();
-
- 
 
     ctx.fillStyle = "#10283a";
 
@@ -1731,8 +1377,6 @@ function drawCrystalBeam() {
 
     ctx.stroke();
 
- 
-
     ctx.fillStyle = "#d5e5ed";
 
     ctx.font = "11px Orbitron";
@@ -1741,21 +1385,15 @@ function drawCrystalBeam() {
 
     ctx.fillText("FOCUS STABILITY", x, y - 12);
 
- 
-
     ctx.fillStyle = "#243d50";
 
     ctx.fillRect(x - barWidth / 2, y + 1, barWidth, 12);
-
- 
 
     const stabilityColor =
 
         stability > 55 ? "#80e7a5" :
 
         stability > 25 ? "#e9bd71" : "#ff626f";
-
- 
 
     ctx.fillStyle = stabilityColor;
 
@@ -1767,21 +1405,15 @@ function drawCrystalBeam() {
 
     ctx.shadowBlur = 0;
 
- 
-
     ctx.fillStyle = "#b8cbd8";
 
     ctx.font = "10px Rajdhani";
 
     ctx.fillText(`${Math.round(stability)}%`, x, y + 29);
 
- 
-
     ctx.restore();
 
 }
-
- 
 
 function drawParticles() {
 
@@ -1795,23 +1427,15 @@ function drawParticles() {
 
     });
 
- 
-
     ctx.globalAlpha = 1;
 
 }
-
- 
-
- 
 
 function drawHUD() {
 
     ctx.fillStyle = "#b2c8d8";
 
     ctx.font = "12px Orbitron";
-
- 
 
     ctx.fillText(
 
@@ -1823,8 +1447,6 @@ function drawHUD() {
 
     );
 
- 
-
     ctx.fillStyle = alternating ? "#e9bd71" : "#72d7ed";
 
     ctx.beginPath();
@@ -1832,8 +1454,6 @@ function drawHUD() {
     ctx.arc(260, 106, 6, 0, Math.PI * 2);
 
     ctx.fill();
-
- 
 
     ctx.fillStyle = "#8eaabd";
 
@@ -1843,13 +1463,9 @@ function drawHUD() {
 
     ctx.fillText("FOCUS EXIT", 840, 330);
 
- 
-
     // Use the real game counter, not an undefined DOM variable.
 
     const focusLocked = stability >= 75 && focused > 0;
-
- 
 
     ctx.save();
 
@@ -1863,8 +1479,6 @@ function drawHUD() {
 
     ctx.shadowColor = "#80e7a5";
 
- 
-
     ctx.fillText(
 
         focusLocked ? "◆ FOCUS LOCK ACTIVE ◆" : "FOCUS LOCK: WAITING",
@@ -1877,8 +1491,6 @@ function drawHUD() {
 
     ctx.restore();
 
- 
-
     if (currentLevel === 2) {
 
         ctx.fillStyle = "#f19a9c";
@@ -1888,8 +1500,6 @@ function drawHUD() {
         ctx.fillText("3 OFF-BEAT DAMPENERS ACTIVE", 610, 55);
 
     }
-
- 
 
     ctx.fillStyle = "#b8cbd8";
 
@@ -1911,13 +1521,9 @@ function drawHUD() {
 
 }
 
- 
-
 function render() {
 
     ctx.clearRect(0, 0, W, H);
-
- 
 
     drawBackground();
 
@@ -1941,37 +1547,23 @@ function render() {
 
 }
 
- 
-
- 
-
- 
-
 function updateHUD() {
 
     const ionCounter = $("ionCount");
-
- 
 
     ionCounter.textContent =
 
         `${focused} / ${levelSettings[currentLevel].target}`;
 
- 
-
     if (ionCounter.dataset.lastCount !== String(focused)) {
 
         ionCounter.dataset.lastCount = String(focused);
-
- 
 
         ionCounter.style.transition = "transform 0.2s ease, color 0.2s ease";
 
         ionCounter.style.transform = "scale(1.2)";
 
         ionCounter.style.color = "#e9bd71";
-
- 
 
         setTimeout(() => {
 
@@ -1983,8 +1575,6 @@ function updateHUD() {
 
     }
 
- 
-
     $("energyValue").textContent = Math.round(energy) + "%";
 
     $("energyValue").style.color = energy <= 25 ? "#ff626f" : "";
@@ -1992,8 +1582,6 @@ function updateHUD() {
     $("energyValue").style.textShadow =
 
         energy <= 25 ? "0 0 12px rgba(255, 98, 111, 0.8)" : "";
-
- 
 
     $("stabilityValue").textContent = Math.round(stability) + "%";
 
@@ -2003,11 +1591,7 @@ function updateHUD() {
 
         stability <= 25 ? "0 0 12px rgba(255, 98, 111, 0.8)" : "";
 
- 
-
     $("stabilityBar").style.width = stability + "%";
-
- 
 
     // Reuse the existing beam HUD slots for the new focus-stability meter.
 
@@ -2015,13 +1599,9 @@ function updateHUD() {
 
     $("beamBar").style.width = stability + "%";
 
- 
-
     $("activePole").textContent = poles[activePole].name;
 
     $("pitchValue").textContent = poles[activePole].pitch + " Hz";
-
- 
 
     document.querySelectorAll(".pole").forEach((button, index) => {
 
@@ -2029,13 +1609,9 @@ function updateHUD() {
 
     });
 
- 
-
     $("balanceHint").textContent =
 
         "Focus stability protects correctly controlled ions from dampeners.";
-
- 
 
     if (stability <= 25) {
 
@@ -2057,21 +1633,15 @@ function updateHUD() {
 
 }
 
- 
-
 function finishGame(won, reason = "") {
 
     if (gameOver) return;
-
- 
 
     running = false;
 
     gameOver = true;
 
     failurePending = false;
-
- 
 
     if (won) {
 
@@ -2080,8 +1650,6 @@ function finishGame(won, reason = "") {
             const angle = Math.random() * Math.PI * 2;
 
             const speed = 60 + Math.random() * 180;
-
- 
 
             particles.push({
 
@@ -2101,11 +1669,7 @@ function finishGame(won, reason = "") {
 
     }
 
- 
-
     overlay.classList.remove("hidden");
-
- 
 
     $("overlayTitle").innerHTML = won
 
@@ -2117,8 +1681,6 @@ function finishGame(won, reason = "") {
 
         : "EXPERIMENT<br>FAILED";
 
- 
-
     $("overlayText").textContent = won
 
         ? currentLevel === 1
@@ -2129,21 +1691,15 @@ function finishGame(won, reason = "") {
 
         : reason || "The experiment lost focus stability. Adjust the quadrupole field and try again.";
 
- 
-
     mainBtn.textContent = won && currentLevel === 1
 
         ? "ENTER STAGE 02"
 
         : "RETRY EXPERIMENT";
 
- 
-
     playTone(won ? 680 : 120, 0.4);
 
 }
-
- 
 
 function startGame() {
 
@@ -2167,11 +1723,7 @@ function startGame() {
 
     }
 
- 
-
     overlay.classList.add("hidden");
-
- 
 
     gameOver = false;
 
@@ -2179,15 +1731,9 @@ function startGame() {
 
     paused = false;
 
- 
-
     $("pauseBtn").textContent = "PAUSE";
 
- 
-
     lastTime = performance.now();
-
- 
 
     if (animationFrame !== null) {
 
@@ -2195,13 +1741,9 @@ function startGame() {
 
     }
 
- 
-
     animationFrame = requestAnimationFrame(loop);
 
 }
-
- 
 
 function loop(timestamp) {
 
@@ -2215,13 +1757,9 @@ function loop(timestamp) {
 
     }
 
- 
-
     const dt = Math.min((timestamp - lastTime) / 1000, 0.04);
 
     lastTime = timestamp;
-
- 
 
     if (!paused) {
 
@@ -2229,11 +1767,7 @@ function loop(timestamp) {
 
     }
 
- 
-
     render();
-
- 
 
     if (running) {
 
@@ -2247,25 +1781,17 @@ function loop(timestamp) {
 
 }
 
- 
-
 function selectPole(index) {
 
     if (!running || paused || gameOver) return;
 
     if (index < 0 || index > 3) return;
 
- 
-
     activePole = index;
 
     poleInputVersion++;
 
- 
-
     playTone(poles[index].pitch, 0.08);
-
- 
 
     updateHUD();
 
@@ -2277,8 +1803,6 @@ function alternateField() {
 
     if (!running || paused || gameOver) return;
 
- 
-
     alternating = !alternating;
 
     phaseInputVersion++;
@@ -2289,15 +1813,9 @@ function alternateField() {
 
     alternateTimer = 0;
 
- 
-
     energy = Math.max(0, energy - 0.3);
 
- 
-
     playTone(alternating ? 620 : 310, 0.12);
-
- 
 
     updateHUD();
 
@@ -2305,21 +1823,13 @@ function alternateField() {
 
 }
 
- 
-
 function togglePause() {
 
     if (!running || gameOver) return;
 
- 
-
     paused = !paused;
 
- 
-
     $("pauseBtn").textContent = paused ? "RESUME" : "PAUSE";
-
- 
 
     if (!paused) {
 
@@ -2327,13 +1837,9 @@ function togglePause() {
 
     }
 
- 
-
     render();
 
 }
-
- 
 
 function restartGame() {
 
@@ -2345,11 +1851,7 @@ function restartGame() {
 
     }
 
- 
-
     resetLevel(1);
-
- 
 
     running = false;
 
@@ -2357,29 +1859,19 @@ function restartGame() {
 
     gameOver = false;
 
- 
-
     overlay.classList.remove("hidden");
-
- 
 
     $("overlayTitle").innerHTML = "MARIMBA<br>QUADRUPOLE";
 
     $("overlayText").textContent = levelSettings[1].description;
 
- 
-
     mainBtn.textContent = "START EXPERIMENT";
 
     $("pauseBtn").textContent = "PAUSE";
 
- 
-
     render();
 
 }
-
- 
 
 // Pole buttons.
 
@@ -2393,8 +1885,6 @@ document.querySelectorAll(".pole").forEach(button => {
 
 });
 
- 
-
 // Main controls.
 
 $("alternateBtn").addEventListener("click", alternateField);
@@ -2403,13 +1893,9 @@ $("pauseBtn").addEventListener("click", togglePause);
 
 $("restartBtn").addEventListener("click", restartGame);
 
- 
-
 $("soundBtn").addEventListener("click", () => {
 
     soundEnabled = !soundEnabled;
-
- 
 
     $("soundBtn").textContent =
 
@@ -2417,11 +1903,7 @@ $("soundBtn").addEventListener("click", () => {
 
 });
 
- 
-
 mainBtn.addEventListener("click", startGame);
-
- 
 
 // Keyboard controls.
 
@@ -2431,31 +1913,21 @@ window.addEventListener("keydown", event => {
 
         event.preventDefault();
 
- 
-
         if (!event.repeat) {
 
             alternateField();
 
         }
 
- 
-
         return;
 
     }
-
- 
 
     if (event.key >= "1" && event.key <= "4") {
 
         selectPole(Number(event.key) - 1);
 
     }
-
- 
-
- 
 
     if (event.key.toLowerCase() === "p") {
 
@@ -2465,21 +1937,15 @@ window.addEventListener("keydown", event => {
 
 });
 
- 
-
 // Mouse controls.
 
 canvas.addEventListener("click", event => {
 
     const rect = canvas.getBoundingClientRect();
 
- 
-
     const x = (event.clientX - rect.left) * W / rect.width;
 
     const y = (event.clientY - rect.top) * H / rect.height;
-
- 
 
     poles.forEach((pole, index) => {
 
@@ -2493,14 +1959,8 @@ canvas.addEventListener("click", event => {
 
 });
 
- 
-
 // Initial screen.
 
 resetLevel(1);
 
 render();
-
-
-
-
