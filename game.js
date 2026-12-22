@@ -28,6 +28,7 @@ let stability = 100;
 let activePole = 0;
 let alternating = false;
 let alternateTimer = 0;
+let fieldPulse = 0;
 
 let beamAngle = 0;
 let beamTarget = 0;
@@ -356,6 +357,7 @@ function update(dt) {
     if (!running || paused || gameOver) return;
 
     elapsed += dt;
+    fieldPulse = Math.max(0, fieldPulse - dt * 1.8);
 
     energy -= dt * 0.4;
 
@@ -847,6 +849,7 @@ function alternateField() {
     if (!running || paused || gameOver) return;
 
     alternating = !alternating;
+    fieldPulse = 1;
     alternateTimer = 0;
 
     energy = Math.max(0, energy - 0.3);
