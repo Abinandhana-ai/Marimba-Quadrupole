@@ -19,6 +19,7 @@ let elapsed = 0;
 let animationFrame = null;
 
 let ions = [];
+let collectionBursts = [];
 let particles = [];
 let dampeners = [];
 
@@ -174,7 +175,22 @@ function spawnIon(delay = 0) {
         alive: true
     });
 }
+function createCollectionBurst(x, y) {
+    for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 40 + Math.random() * 100;
 
+        collectionBursts.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.6,
+            maxLife: 0.6,
+            size: 2 + Math.random() * 3
+        });
+    }
+}
 function getTubePosition(progress) {
     const segments = tubePoints.length - 1;
 
@@ -337,6 +353,7 @@ function updateParticles(dt) {
     particles = particles.filter(p => p.life > 0);
 }
 
+
 function update(dt) {
     if (!running || paused || gameOver) return;
 
@@ -361,6 +378,21 @@ function update(dt) {
 
     updateCrystal(dt);
     updateParticles(dt);
+
+    // Update ion collection burst particles
+    collectionBursts.forEach(particle => {
+        particle.x += particle.vx * dt;
+        particle.y += particle.vy * dt;
+
+        particle.life -= dt;
+
+        particle.vx *= 0.97;
+        particle.vy *= 0.97;
+    });
+
+    collectionBursts = collectionBursts.filter(
+        particle => particle.life > 0
+    );
 
     if (
         ions.length < 3 &&
@@ -389,6 +421,7 @@ function update(dt) {
 
     updateHUD();
 }
+
 
 function drawBackground() {
     ctx.fillStyle = "#081827";
@@ -642,7 +675,30 @@ function drawIons() {
         ctx.stroke();
     });
 }
+function drawCollectionBursts() {
+    collectionBursts.forEach(particle => {
+        const alpha = particle.life / particle.maxLife;
 
+        ctx.save();
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#e9bd71";
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#e9bd71";
+
+        ctx.beginPath();
+        ctx.arc(
+            particle.x,
+            particle.y,
+            particle.size,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.restore();
+    });
+}
 function drawDampeners() {
     dampeners.forEach(d => {
         ctx.save();
