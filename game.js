@@ -528,7 +528,21 @@ function drawQuadrupole() {
 
         ctx.restore();
     }
+    // Phase transition flash
+if (phaseFlash > 0) {
+    ctx.save();
 
+    ctx.globalAlpha = phaseFlash * 0.35;
+    ctx.fillStyle = alternating ? "#e9bd71" : "#72d7ed";
+    ctx.shadowBlur = 30;
+    ctx.shadowColor = ctx.fillStyle;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 100 + (1 - phaseFlash) * 45, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
     ctx.restore();
 
     poles.forEach((pole, index) => {
