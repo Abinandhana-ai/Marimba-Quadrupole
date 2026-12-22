@@ -224,37 +224,40 @@ function updateIon(ion, dt) {
 
     ion.phase += dt * 3;
 
-    // Mild tube guidance.
+    // Natural tube guidance.
     ion.offsetVelocity += -ion.offset * 1.2 * dt;
 
-    // Quadrupole field influence is strongest near the chamber.
     const insideChamber =
         position.x > 190 && position.x < 520;
 
     if (insideChamber) {
         const matched = isCorrectPole();
 
-        const pitch = poles[activePole].pitch;
+        const pole = poles[activePole];
+
         const pitchStrength = clamp(
-            1 - Math.abs(pitch - 500) / 500,
-            0.45,
+            pole.pitch / 587,
+            0.5,
             1
         );
 
         if (matched) {
-            // Correct pole pulls the ion towards the tube centre.
+            // Active matching pole focuses the ion.
             ion.offsetVelocity +=
-                -ion.offset * 10 * pitchStrength * dt;
-        } else {
-            // Incorrect pole makes the ion drift away.
-            const direction = Math.sign(ion.offset || 1);
+                -ion.offset * 13 * pitchStrength * dt;
 
+            ion.offsetVelocity *= 0.94;
+
+        } else {
+            // Incorrect phase causes controlled deflection.
             ion.offsetVelocity +=
-                direction * 24 * pitchStrength * dt;
+                Math.sign(ion.offset || 1) *
+                20 * pitchStrength * dt;
         }
     }
 
     ion.offsetVelocity *= Math.pow(0.90, dt * 60);
+
     ion.offset += ion.offsetVelocity * dt;
 
     ion.offset = clamp(ion.offset, -85, 85);
@@ -283,6 +286,7 @@ function updateIon(ion, dt) {
             }
 
             playTone(760, 0.22);
+
         } else {
             stability -= 8;
             playTone(150, 0.25);
@@ -291,7 +295,6 @@ function updateIon(ion, dt) {
         ion.alive = false;
     }
 }
-
 function updateDampeners(dt) {
     dampeners.forEach(d => {
         d.phase += dt * d.speed;
