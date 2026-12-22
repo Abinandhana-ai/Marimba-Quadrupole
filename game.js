@@ -29,6 +29,7 @@ let activePole = 0;
 let alternating = false;
 let alternateTimer = 0;
 let fieldPulse = 0;
+let phaseFlash = 0;
 
 let beamAngle = 0;
 let beamTarget = 0;
@@ -340,6 +341,7 @@ function update(dt) {
     if (!running || paused || gameOver) return;
 
     elapsed += dt;
+    phaseFlash = Math.max(0, phaseFlash - dt * 2.5);
     fieldPulse = Math.max(0, fieldPulse - dt * 1.8);
 
     energy -= dt * 0.4;
@@ -896,6 +898,7 @@ function alternateField() {
     if (!running || paused || gameOver) return;
 
     alternating = !alternating;
+    phaseFlash = 1;
     fieldPulse = 1;
     alternateTimer = 0;
 
