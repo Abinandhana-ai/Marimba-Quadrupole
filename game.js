@@ -530,29 +530,46 @@ function drawQuadrupole() {
     ctx.restore();
 
     poles.forEach((pole, index) => {
-        const selected = activePole === index;
+    const selected = activePole === index;
 
-        ctx.beginPath();
-        ctx.arc(
-            pole.x,
-            pole.y,
-            selected ? 17 : 12,
-            0,
-            Math.PI * 2
-        );
+    const phaseMatch = alternating
+        ? index === 0 || index === 2
+        : index === 1 || index === 3;
 
-        ctx.fillStyle = selected ? "#f1c87f" : "#426f8c";
-        ctx.shadowBlur = selected ? 20 : 8;
-        ctx.shadowColor = "#e7bd76";
-        ctx.fill();
-        ctx.shadowBlur = 0;
+    const active = selected && phaseMatch;
 
-        ctx.fillStyle = "#071827";
-        ctx.font = "10px Orbitron";
-        ctx.textAlign = "center";
-        ctx.fillText(pole.name, pole.x, pole.y + 4);
-    });
+    ctx.beginPath();
+    ctx.arc(
+        pole.x,
+        pole.y,
+        selected ? 19 : 13,
+        0,
+        Math.PI * 2
+    );
 
+    ctx.fillStyle = active
+        ? "#80e7a5"
+        : selected
+            ? "#f1c87f"
+            : phaseMatch
+                ? "#67c6e9"
+                : "#426f8c";
+
+    ctx.shadowBlur = selected ? 24 : phaseMatch ? 13 : 5;
+    ctx.shadowColor = active ? "#80e7a5" : "#67c6e9";
+
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = selected ? "#ffffff" : "#8ab8d0";
+    ctx.lineWidth = selected ? 2 : 1;
+    ctx.stroke();
+
+    ctx.fillStyle = "#071827";
+    ctx.font = "10px Orbitron";
+    ctx.textAlign = "center";
+    ctx.fillText(pole.name, pole.x, pole.y + 4);
+});
     ctx.textAlign = "left";
 
     // Field status indicator.
