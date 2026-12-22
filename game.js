@@ -302,8 +302,8 @@ function updateIon(ion, dt) {
         // An ion needs both correct field control
         // and a stable path to reach the exit.
         if (
-            ion.focusCharge >= 1.2 &&
-            Math.abs(ion.offset) < 32
+            ion.focusCharge >= 0.5 &&
+            Math.abs(ion.offset) < 45
         ) {
             focused++;
 
