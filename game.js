@@ -729,19 +729,34 @@ function drawDampeners() {
     });
 }
 
+
 function drawCrystalBeam() {
     const x = 770;
     const y = 445;
+
+    const beamWarning = Math.abs(beamAngle) > 0.18;
+    const warningPulse = 0.5 + Math.sin(elapsed * 7) * 0.5;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(beamAngle);
 
+    // Beam warning glow
+    if (beamWarning) {
+        ctx.shadowBlur = 12 + warningPulse * 15;
+        ctx.shadowColor = "#ff5b65";
+        ctx.strokeStyle = "#ff5b65";
+    } else {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#d5e5ed";
+    }
+
     ctx.fillStyle = "#9ab2c4";
     ctx.fillRect(-100, -5, 200, 10);
 
-    ctx.strokeStyle = "#d5e5ed";
     ctx.strokeRect(-100, -5, 200, 10);
+
+    ctx.shadowBlur = 0;
 
     ctx.beginPath();
     ctx.moveTo(0, 10);
@@ -763,6 +778,7 @@ function drawCrystalBeam() {
     ctx.shadowBlur = 18;
     ctx.shadowColor = "#5bd9ff";
     ctx.fill();
+
     ctx.shadowBlur = 0;
 
     ctx.strokeStyle = "#e1faff";
@@ -770,10 +786,166 @@ function drawCrystalBeam() {
 
     ctx.restore();
 
-    ctx.fillStyle = "#e9bd71";
+    ctx.fillStyle = beamWarning ? "#ff737b" : "#e9bd71";
     ctx.font = "11px Orbitron";
     ctx.fillText("CRYSTAL BALANCE", 690, 520);
+
+    if (beamWarning) {
+        ctx.save();
+
+        ctx.globalAlpha = 0.5 + warningPulse * 0.5;
+        ctx.fillStyle = "#ff5b65";
+        ctx.font = "11px Orbitron";
+        ctx.fillText("! BEAM UNSTABLE !", 700, 540);
+
+        ctx.restore();
+    }
 }
+
+function drawCrystalBeam() {
+    const x = 770;
+    const y = 445;
+
+    const beamWarning = Math.abs(beamAngle) > 0.18;
+    const warningPulse = 0.5 + Math.sin(elapsed * 7) * 0.5;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(beamAngle);
+
+    // Beam warning glow
+    if (beamWarning) {
+        ctx.shadowBlur = 12 + warningPulse * 15;
+        ctx.shadowColor = "#ff5b65";
+        ctx.strokeStyle = "#ff5b65";
+    } else {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#d5e5ed";
+    }
+
+    ctx.fillStyle = "#9ab2c4";
+    ctx.fillRect(-100, -5, 200, 10);
+
+    ctx.strokeRect(-100, -5, 200, 10);
+
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.lineTo(-20, 55);
+    ctx.lineTo(20, 55);
+    ctx.closePath();
+
+    ctx.fillStyle = "#4a687d";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(crystalOffset, -9);
+    ctx.lineTo(crystalOffset + 17, -31);
+    ctx.lineTo(crystalOffset, -52);
+    ctx.lineTo(crystalOffset - 17, -31);
+    ctx.closePath();
+
+    ctx.fillStyle = "#a5eaff";
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = "#5bd9ff";
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = "#e1faff";
+    ctx.stroke();
+
+    ctx.restore();
+
+    ctx.fillStyle = beamWarning ? "#ff737b" : "#e9bd71";
+    ctx.font = "11px Orbitron";
+    ctx.fillText("CRYSTAL BALANCE", 690, 520);
+
+    if (beamWarning) {
+        ctx.save();
+
+        ctx.globalAlpha = 0.5 + warningPulse * 0.5;
+        ctx.fillStyle = "#ff5b65";
+        ctx.font = "11px Orbitron";
+        ctx.fillText("! BEAM UNSTABLE !", 700, 540);
+
+        ctx.restore();
+    }
+}
+
+function drawCrystalBeam() {
+    const x = 770;
+    const y = 445;
+
+    const beamWarning = Math.abs(beamAngle) > 0.18;
+    const warningPulse = 0.5 + Math.sin(elapsed * 7) * 0.5;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(beamAngle);
+
+    // Beam warning glow
+    if (beamWarning) {
+        ctx.shadowBlur = 12 + warningPulse * 15;
+        ctx.shadowColor = "#ff5b65";
+        ctx.strokeStyle = "#ff5b65";
+    } else {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#d5e5ed";
+    }
+
+    ctx.fillStyle = "#9ab2c4";
+    ctx.fillRect(-100, -5, 200, 10);
+
+    ctx.strokeRect(-100, -5, 200, 10);
+
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.lineTo(-20, 55);
+    ctx.lineTo(20, 55);
+    ctx.closePath();
+
+    ctx.fillStyle = "#4a687d";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(crystalOffset, -9);
+    ctx.lineTo(crystalOffset + 17, -31);
+    ctx.lineTo(crystalOffset, -52);
+    ctx.lineTo(crystalOffset - 17, -31);
+    ctx.closePath();
+
+    ctx.fillStyle = "#a5eaff";
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = "#5bd9ff";
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = "#e1faff";
+    ctx.stroke();
+
+    ctx.restore();
+
+    ctx.fillStyle = beamWarning ? "#ff737b" : "#e9bd71";
+    ctx.font = "11px Orbitron";
+    ctx.fillText("CRYSTAL BALANCE", 690, 520);
+
+    if (beamWarning) {
+        ctx.save();
+
+        ctx.globalAlpha = 0.5 + warningPulse * 0.5;
+        ctx.fillStyle = "#ff5b65";
+        ctx.font = "11px Orbitron";
+        ctx.fillText("! BEAM UNSTABLE !", 700, 540);
+
+        ctx.restore();
+    }
+}
+
 
 function drawParticles() {
     particles.forEach(p => {
