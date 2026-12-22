@@ -169,6 +169,7 @@ function spawnIon(delay = 0) {
         offset: (Math.random() - 0.5) * 28,
         offsetVelocity: 0,
         phase: Math.random() * Math.PI * 2,
+        focusCharge: 0,
         trail: [],
         delay,
         radius: 5,
@@ -210,9 +211,11 @@ function getTubePosition(progress) {
 function isCorrectPole() {
     const positivePhase = alternating;
 
-    return positivePhase
+    const correctPole = positivePhase
         ? activePole === 0 || activePole === 2
         : activePole === 1 || activePole === 3;
+
+    return correctPole;
 }
 
 
@@ -246,11 +249,24 @@ function updateIon(ion, dt) {
         );
 
         if (matched) {
+            // Correct pole and phase: build focus charge.
+            ion.focusCharge = Math.min(
+                1.5,
+                ion.focusCharge + dt
+            );
+
             ion.offsetVelocity +=
-                -ion.offset * 13 * pitchStrength * dt;
+                -ion.offset * 10 * pitchStrength * dt;
 
             ion.offsetVelocity *= 0.94;
+
         } else {
+            // Wrong field: lose focus charge.
+            ion.focusCharge = Math.max(
+                0,
+                ion.focusCharge - dt * 0.8
+            );
+
             ion.offsetVelocity +=
                 Math.sign(ion.offset || 1) *
                 20 * pitchStrength * dt;
@@ -258,6 +274,7 @@ function updateIon(ion, dt) {
     }
 
     ion.offsetVelocity *= Math.pow(0.90, dt * 60);
+
     ion.offset += ion.offsetVelocity * dt;
 
     ion.offset = clamp(ion.offset, -85, 85);
@@ -267,7 +284,10 @@ function updateIon(ion, dt) {
     ion.x = position.x;
     ion.y = position.y + ion.offset + wobble;
 
-    ion.trail.push({ x: ion.x, y: ion.y });
+    ion.trail.push({
+        x: ion.x,
+        y: ion.y
+    });
 
     if (ion.trail.length > 12) {
         ion.trail.shift();
@@ -278,10 +298,15 @@ function updateIon(ion, dt) {
     }
 
     if (ion.progress >= 1) {
-        if (Math.abs(ion.offset) < 25) {
+
+        // An ion needs both correct field control
+        // and a stable path to reach the exit.
+        if (
+            ion.focusCharge >= 1.2 &&
+            Math.abs(ion.offset) < 32
+        ) {
             focused++;
 
-            // Create collection burst at ion exit
             createCollectionBurst(ion.x, ion.y);
 
             for (let i = 0; i < 12; i++) {
@@ -295,6 +320,7 @@ function updateIon(ion, dt) {
             }
 
             playTone(760, 0.22);
+
         } else {
             stability -= 8;
             playTone(150, 0.25);
@@ -303,7 +329,6 @@ function updateIon(ion, dt) {
         ion.alive = false;
     }
 }
-
 
 function updateDampeners(dt) {
     dampeners.forEach(d => {
@@ -367,14 +392,6 @@ function update(dt) {
     fieldPulse = Math.max(0, fieldPulse - dt * 1.8);
 
     energy -= dt * 0.4;
-
-    alternateTimer += dt;
-
-    if (alternateTimer >= 1.5) {
-        alternating = !alternating;
-        alternateTimer = 0;
-        playTone(alternating ? 620 : 310, 0.06);
-    }
 
     updateDampeners(dt);
 
