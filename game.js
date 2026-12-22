@@ -528,7 +528,28 @@ function drawQuadrupole() {
     ctx.font = "11px Orbitron";
     ctx.textAlign = "center";
     ctx.fillText("Q", 0, 4);
+    // Energy pulse animation
+if (fieldPulse > 0) {
+    ctx.save();
 
+    ctx.globalAlpha = fieldPulse * 0.65;
+    ctx.strokeStyle = alternating ? "#e7b76d" : "#67c6e9";
+    ctx.lineWidth = 4 + fieldPulse * 5;
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = ctx.strokeStyle;
+
+    ctx.beginPath();
+    ctx.arc(
+        330,
+        275,
+        55 + (1 - fieldPulse) * 75,
+        0,
+        Math.PI * 2
+    );
+    ctx.stroke();
+
+    ctx.restore();
+}
     ctx.restore();
 
     poles.forEach((pole, index) => {
@@ -542,12 +563,12 @@ function drawQuadrupole() {
 
     ctx.beginPath();
     ctx.arc(
-        pole.x,
-        pole.y,
-        selected ? 19 : 13,
-        0,
-        Math.PI * 2
-    );
+    0,
+    0,
+    55 + (1 - fieldPulse) * 75,
+    0,
+    Math.PI * 2
+);
 
     ctx.fillStyle = active
         ? "#80e7a5"
