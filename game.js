@@ -708,6 +708,7 @@ function drawParticles() {
     ctx.globalAlpha = 1;
 }
 
+
 function drawHUD() {
     ctx.fillStyle = "#b2c8d8";
     ctx.font = "12px Orbitron";
@@ -730,12 +731,34 @@ function drawHUD() {
     ctx.fillText("ION SOURCE", 55, 330);
     ctx.fillText("FOCUS EXIT", 840, 330);
 
+    // Ion Focus Lock Indicator
+    const focusLocked = stability >= 75 && ionCount > 0;
+
+    ctx.save();
+
+    ctx.font = "13px Orbitron";
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = focusLocked ? "#80e7a5" : "#8194a5";
+
+    ctx.shadowBlur = focusLocked ? 15 : 0;
+    ctx.shadowColor = "#80e7a5";
+
+    ctx.fillText(
+        focusLocked ? "◆ FOCUS LOCK ACTIVE ◆" : "FOCUS LOCK: SEARCHING",
+        480,
+        55
+    );
+
+    ctx.restore();
+
     if (currentLevel === 2) {
         ctx.fillStyle = "#f19a9c";
         ctx.font = "11px Orbitron";
         ctx.fillText("OFF-BEAT DAMPENERS ACTIVE", 610, 55);
     }
 }
+
 
 function render() {
     ctx.clearRect(0, 0, W, H);
