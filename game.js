@@ -174,7 +174,7 @@ function spawnIon(delay = 0) {
         offsetVelocity: 0,
 
         phase: Math.random() * Math.PI * 2,
-
+        trail: [],
         delay,
         radius: 5,
         alive: true
@@ -267,6 +267,14 @@ function updateIon(ion, dt) {
 
     ion.x = position.x;
     ion.y = position.y + ion.offset + wobble;
+    ion.trail.push({
+    x: ion.x,
+    y: ion.y
+});
+
+if (ion.trail.length > 12) {
+    ion.trail.shift();
+}
 
     if (Math.abs(ion.offset) > 42) {
         stability -= dt * 8;
@@ -609,6 +617,24 @@ function drawIons() {
     ions.forEach(ion => {
         if (ion.delay > 0) return;
 
+        // Draw ion trail.
+        ion.trail.forEach((point, index) => {
+            const alpha = (index + 1) / ion.trail.length;
+
+            ctx.beginPath();
+            ctx.arc(
+                point.x,
+                point.y,
+                2 + alpha * 2,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle = `rgba(74, 223, 255, ${alpha * 0.45})`;
+            ctx.fill();
+        });
+
+        // Draw ion.
         ctx.beginPath();
         ctx.arc(ion.x, ion.y, ion.radius, 0, Math.PI * 2);
 
