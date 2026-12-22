@@ -197,8 +197,17 @@ function getTubePosition(progress) {
 }
 
 function isCorrectPole() {
-    const positivePole = activePole % 2 === 0;
-    return positivePole === alternating;
+    const pole = poles[activePole];
+
+    const positivePhase = alternating;
+
+    // P1 and P3 operate during positive phase.
+    // P2 and P4 operate during negative phase.
+    const poleSupportsPhase = positivePhase
+        ? activePole === 0 || activePole === 2
+        : activePole === 1 || activePole === 3;
+
+    return poleSupportsPhase && pole.pitch >= 440;
 }
 
 function updateIon(ion, dt) {
