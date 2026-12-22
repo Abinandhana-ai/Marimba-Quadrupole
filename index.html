@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marimba Quadrupole</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="gameShell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-icon">MQ</span>
+                <div>
+                    <h1>MARIMBA QUADRUPOLE</h1>
+                    <small>ION FOCUSING EXPERIMENT</small>
+                </div>
+            </div>
+            <div class="top-actions">
+                <span id="levelLabel">STAGE 01</span>
+                <button id="soundBtn">SOUND: ON</button>
+                <button id="pauseBtn">PAUSE</button>
+                <button id="restartBtn">RESTART</button>
+            </div>
+        </header>
+
+        <section class="game-layout">
+            <div class="canvas-wrap">
+                <canvas id="gameCanvas" width="960" height="600"></canvas>
+                <div id="overlay" class="overlay">
+                    <div class="overlay-card">
+                        <p class="eyebrow">SCIENTIFIC CHALLENGE</p>
+                        <h2 id="overlayTitle">MARIMBA<br>QUADRUPOLE</h2>
+                        <p id="overlayText">
+                            Focus drifting ions through the winding tube
+                            using alternating four-pole fields.
+                        </p>
+                        <button id="mainBtn">START EXPERIMENT</button>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="control-panel">
+                <div class="panel-section">
+                    <p class="panel-heading">EXPERIMENT STATUS</p>
+                    <div class="stat">
+                        <span>IONS FOCUSED</span>
+                        <strong id="ionCount">0 / 10</strong>
+                    </div>
+                    <div class="stat">
+                        <span>FIELD ENERGY</span>
+                        <strong id="energyValue">100%</strong>
+                    </div>
+                    <div class="stat">
+                        <span>FOCUS STABILITY</span>
+                        <strong id="stabilityValue">100%</strong>
+                    </div>
+                    <div class="meter"><div id="stabilityBar"></div></div>
+                </div>
+
+                <div class="panel-section">
+                    <p class="panel-heading">MALLET-PITCH CONTROL</p>
+                    <p class="small-text">Select a pole to tune its field.</p>
+                    <div class="pole-grid">
+                        <button class="pole" data-pole="0">P1</button>
+                        <button class="pole" data-pole="1">P2</button>
+                        <button class="pole" data-pole="2">P3</button>
+                        <button class="pole" data-pole="3">P4</button>
+                    </div>
+                    <div class="stat">
+                        <span>ACTIVE POLE</span>
+                        <strong id="activePole">P1</strong>
+                    </div>
+                    <div class="stat">
+                        <span>PITCH</span>
+                        <strong id="pitchValue">440 Hz</strong>
+                    </div>
+                    <button id="alternateBtn" class="wide-button">
+                        ALTERNATE FIELD
+                    </button>
+                </div>
+
+                <div class="panel-section">
+                    <p class="panel-heading">CRYSTAL BALANCE</p>
+                    <div class="stat">
+                        <span>BEAM ANGLE</span>
+                        <strong id="beamValue">0°</strong>
+                    </div>
+                    <div class="meter"><div id="beamBar"></div></div>
+                    <p class="small-text" id="balanceHint">
+                        Crystal payload monitoring.
+                    </p>
+                </div>
+
+                <div class="panel-section">
+                    <p class="panel-heading">CONTROLS</p>
+                    <p class="control-line">1 – 4 <span>Select pole</span></p>
+                    <p class="control-line">SPACE <span>Alternate field</span></p>
+                    <p class="control-line">← → <span>Adjust beam</span></p>
+                    <p class="control-line">MOUSE <span>Interact with poles</span></p>
+                </div>
+            </aside>
+        </section>
+
+        <footer>
+            <span>MARIMBA LABORATORY</span>
+            <span>G0898 • TWO-STAGE EXPERIMENT</span>
+            <span id="message">SYSTEM READY</span>
+        </footer>
+    </main>
+
+    <script src="game.js"></script>
+</body>
+</html>
