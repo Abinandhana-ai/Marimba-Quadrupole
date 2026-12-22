@@ -547,13 +547,13 @@ if (fieldPulse > 0) {
     ctx.shadowColor = ctx.strokeStyle;
 
     ctx.beginPath();
-    ctx.arc(
-        330,
-        275,
-        55 + (1 - fieldPulse) * 75,
-        0,
-        Math.PI * 2
-    );
+   ctx.arc(
+    0,
+    0,
+    55 + (1 - fieldPulse) * 75,
+    0,
+    Math.PI * 2
+);
     ctx.stroke();
 
     ctx.restore();
@@ -568,12 +568,11 @@ if (fieldPulse > 0) {
         : index === 1 || index === 3;
 
     const active = selected && phaseMatch;
-
     ctx.beginPath();
     ctx.arc(
-    0,
-    0,
-    55 + (1 - fieldPulse) * 75,
+    pole.x,
+    pole.y,
+    selected ? 19 : 13,
     0,
     Math.PI * 2
 );
