@@ -704,14 +704,40 @@ function drawCollectionBursts() {
         ctx.restore();
     });
 }
+
 function drawDampeners() {
     dampeners.forEach(d => {
         ctx.save();
         ctx.translate(d.x, d.y);
 
+        const pulse = 0.5 + Math.sin(elapsed * 6 + d.x) * 0.5;
+
         ctx.strokeStyle = d.active ? "#f18b91" : "#6e6476";
         ctx.fillStyle = d.active ? "#542c40" : "#273448";
         ctx.lineWidth = 3;
+
+        // Warning pulse ring
+        if (d.active) {
+            ctx.save();
+
+            ctx.globalAlpha = 0.3 + pulse * 0.5;
+            ctx.strokeStyle = "#ff6878";
+            ctx.lineWidth = 2 + pulse * 2;
+            ctx.shadowBlur = 15 + pulse * 12;
+            ctx.shadowColor = "#ff6878";
+
+            ctx.beginPath();
+            ctx.arc(
+                0,
+                0,
+                d.radius + 8 + pulse * 10,
+                0,
+                Math.PI * 2
+            );
+            ctx.stroke();
+
+            ctx.restore();
+        }
 
         ctx.beginPath();
         ctx.arc(0, 0, d.radius, 0, Math.PI * 2);
@@ -728,6 +754,7 @@ function drawDampeners() {
         ctx.restore();
     });
 }
+
 
 
 function drawCrystalBeam() {
