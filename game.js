@@ -215,6 +215,7 @@ function isCorrectPole() {
         : activePole === 1 || activePole === 3;
 }
 
+
 function updateIon(ion, dt) {
     if (ion.delay > 0) {
         ion.delay -= dt;
@@ -280,6 +281,9 @@ function updateIon(ion, dt) {
         if (Math.abs(ion.offset) < 25) {
             focused++;
 
+            // Create collection burst at ion exit
+            createCollectionBurst(ion.x, ion.y);
+
             for (let i = 0; i < 12; i++) {
                 particles.push({
                     x: 900,
@@ -299,6 +303,7 @@ function updateIon(ion, dt) {
         ion.alive = false;
     }
 }
+
 
 function updateDampeners(dt) {
     dampeners.forEach(d => {
@@ -832,6 +837,7 @@ function drawHUD() {
 }
 
 
+
 function render() {
     ctx.clearRect(0, 0, W, H);
 
@@ -840,11 +846,13 @@ function render() {
     drawTube();
     drawQuadrupole();
     drawIons();
+    drawCollectionBursts();
     drawDampeners();
     drawCrystalBeam();
     drawParticles();
     drawHUD();
 }
+
 
 function updateHUD() {
     $("ionCount").textContent =
