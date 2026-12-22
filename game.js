@@ -1085,6 +1085,17 @@ if (energy <= 25) {
     $("energyValue").style.textShadow = "";
 }
     $("stabilityValue").textContent = Math.round(stability) + "%";
+    // Critical stability warning
+if (stability <= 25) {
+    $("stabilityValue").style.color = "#ff626f";
+    $("stabilityValue").style.textShadow =
+        "0 0 12px rgba(255, 98, 111, 0.8)";
+
+    $("message").textContent = "⚠ CRITICAL STABILITY!";
+} else {
+    $("stabilityValue").style.color = "";
+    $("stabilityValue").style.textShadow = "";
+}
 
     $("stabilityBar").style.width = stability + "%";
 
