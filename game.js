@@ -1053,9 +1053,26 @@ function render() {
 }
 
 
+
 function updateHUD() {
-    $("ionCount").textContent =
+    const ionCounter = $("ionCount");
+
+    ionCounter.textContent =
         `${focused} / ${levelSettings[currentLevel].target}`;
+
+    // Counter animation when collection count changes
+    if (ionCounter.dataset.lastCount !== String(focused)) {
+        ionCounter.dataset.lastCount = String(focused);
+
+        ionCounter.style.transition = "transform 0.2s ease, color 0.2s ease";
+        ionCounter.style.transform = "scale(1.2)";
+        ionCounter.style.color = "#e9bd71";
+
+        setTimeout(() => {
+            ionCounter.style.transform = "scale(1)";
+            ionCounter.style.color = "";
+        }, 220);
+    }
 
     $("energyValue").textContent = Math.round(energy) + "%";
     $("stabilityValue").textContent = Math.round(stability) + "%";
