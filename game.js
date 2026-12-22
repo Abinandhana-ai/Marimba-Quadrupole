@@ -1075,6 +1075,15 @@ function updateHUD() {
     }
 
     $("energyValue").textContent = Math.round(energy) + "%";
+    // Low energy warning
+if (energy <= 25) {
+    $("energyValue").style.color = "#ff626f";
+    $("energyValue").style.textShadow =
+        "0 0 12px rgba(255, 98, 111, 0.8)";
+} else {
+    $("energyValue").style.color = "";
+    $("energyValue").style.textShadow = "";
+}
     $("stabilityValue").textContent = Math.round(stability) + "%";
 
     $("stabilityBar").style.width = stability + "%";
