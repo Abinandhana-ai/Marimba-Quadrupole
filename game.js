@@ -1234,15 +1234,16 @@ function loop(timestamp) {
 }
 
 function selectPole(index) {
+    if (!running || paused || gameOver) return;
     if (index < 0 || index > 3) return;
 
     activePole = index;
 
     playTone(poles[index].pitch, 0.08);
+
     updateHUD();
     render();
 }
-
 function alternateField() {
     if (!running || paused || gameOver) return;
 
