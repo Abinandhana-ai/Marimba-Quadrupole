@@ -393,6 +393,8 @@ function getTubePosition(progress) {
 
 function isCorrectPole() {
 
+    // Correct focusing pair: POSITIVE -> P1/P3, NEGATIVE -> P2/P4.
+
     const positivePhase = alternating;
 
     return positivePhase
@@ -405,19 +407,21 @@ function isCorrectPole() {
 
 function triggerWrongCombination(ion) {
 
-    if (failurePending || !ion || !ion.alive) return;
+    if (!ion || !ion.alive || ion.wallState) return;
 
-    failurePending = true;
+    // A wrong pair bends the ion away from the normal route. It is not
 
-    ion.wallState = "wrong";
+    // counted as focused and must never reach the exit.
+
+    ion.wallState = "wrongPath";
 
     ion.wallTimer = 0.48;
 
     ion.wallDirection = Math.sign(ion.offset || 1);
 
-    // Make the ion visibly deflect toward the chamber wall.
-
     ion.offsetVelocity = ion.wallDirection * 150;
+
+    stability = Math.max(0, stability - 15);
 
     playTone(145, 0.3);
 
@@ -471,11 +475,9 @@ function updateIon(ion, dt) {
 
             ion.alive = false;
 
-            if (ion.wallState === "wrong") {
+            // Wrong-pair ions are removed after visibly leaving the route.
 
-                finishGame(false, "Incorrect phase and pole combination. The ion struck the chamber wall.");
-
-            }
+            // They do not count and do not trigger an immediate game over.
 
         }
 
@@ -669,9 +671,9 @@ function updateDampeners(dt) {
 
             if (ion.delay > 0 || !ion.alive || ion.wallState) return;
 
-            // A correctly focused ion is protected from all dampeners.
+            // In Level 2, every ion is vulnerable: touching a moving
 
-            if (ion.controlValidated) return;
+            // plus dampener immediately ends the experiment.
 
             const dx = ion.x - d.x;
 
@@ -689,11 +691,19 @@ function updateDampeners(dt) {
 
                 ion.dampenerHits.push(index);
 
+                playTone(120, 0.28);
+
+                if (currentLevel === 2) {
+
+                    finishGame(false, "An ion touched a moving + acoustic dampener. Experiment failed.");
+
+                    return;
+
+                }
+
                 ion.offsetVelocity += Math.sign(dy || 1) * 55;
 
                 stability = Math.max(0, stability - 6);
-
-                playTone(230, 0.08);
 
             }
 
@@ -744,24 +754,6 @@ function update(dt) {
     fieldPulse = Math.max(0, fieldPulse - dt * 1.8);
 
     energy = Math.max(0, energy - dt * 0.4);
-
-    // During a wrong-combination impact animation, freeze the other
-
-    // ions and let the offending ion hit the chamber wall.
-
-    if (failurePending) {
-
-        const failedIon = ions.find(ion => ion.wallState === "wrong");
-
-        if (failedIon) updateIon(failedIon, dt);
-
-        updateParticles(dt);
-
-        updateHUD();
-
-        return;
-
-    }
 
     ions.forEach(ion => updateIon(ion, dt));
 
@@ -1611,7 +1603,11 @@ function updateHUD() {
 
     $("balanceHint").textContent =
 
-        "Focus stability protects correctly controlled ions from dampeners.";
+        currentLevel === 2
+
+            ? "WARNING: Any ion touching a moving + dampener ends the experiment."
+
+            : "Match the phase and pole to guide each ion through the exit.";
 
     if (stability <= 25) {
 
@@ -1623,11 +1619,11 @@ function updateHUD() {
 
     } else if (isCorrectPole()) {
 
-        $("message").textContent = "FIELD MATCHED — APPLY BOTH CONTROLS FOR EACH ION";
+        $("message").textContent = "FIELD MATCHED — GUIDE THE ION TO THE EXIT";
 
     } else {
 
-        $("message").textContent = "SELECT THE MATCHING POLE FOR THE ACTIVE PHASE";
+        $("message").textContent = "WRONG PAIR — ION WILL DEFLECT FROM ITS ROUTE";
 
     }
 
