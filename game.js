@@ -320,6 +320,7 @@ function spawnIon(delay = 0) {
         poleInputSeen: false,
 
         controlValidated: false,
+        wrongCombination: false,
 
         // Prevent one moving dampener from repeatedly damaging
 
@@ -406,27 +407,18 @@ function isCorrectPole() {
 }
 
 function triggerWrongCombination(ion) {
+    if (!ion || !ion.alive || ion.wrongCombination) return;
 
-    if (!ion || !ion.alive || ion.wallState) return;
+    ion.wrongCombination = true;
 
-    // A wrong pair bends the ion away from the normal route. It is not
-
-    // counted as focused and must never reach the exit.
-
-    ion.wallState = "wrongPath";
-
-    ion.wallTimer = 0.48;
-
+    // Deflect the ion away from the normal focusing path.
     ion.wallDirection = Math.sign(ion.offset || 1);
-
     ion.offsetVelocity = ion.wallDirection * 150;
 
     stability = Math.max(0, stability - 15);
 
     playTone(145, 0.3);
-
 }
-
 function triggerWallMiss(ion) {
 
     if (!ion || !ion.alive || ion.wallState) return;
@@ -446,43 +438,23 @@ function triggerWallMiss(ion) {
 }
 
 function updateIon(ion, dt) {
-
     if (ion.delay > 0) {
-
         ion.delay -= dt;
-
         return;
-
     }
 
-    // Show a short wall-impact/deflection animation before the ion
-
-    // disappears or the incorrect-combination game over appears.
-
     if (ion.wallState) {
-
         ion.wallTimer -= dt;
-
         ion.y += ion.wallDirection * 155 * dt;
-
         ion.x -= 28 * dt;
 
         ion.trail.push({ x: ion.x, y: ion.y });
-
         if (ion.trail.length > 12) ion.trail.shift();
 
         if (ion.wallTimer <= 0) {
-
             ion.alive = false;
-
-            // Wrong-pair ions are removed after visibly leaving the route.
-
-            // They do not count and do not trigger an immediate game over.
-
         }
-
         return;
-
     }
 
     if (failurePending) return;
@@ -496,161 +468,119 @@ function updateIon(ion, dt) {
     ion.phase += dt * 3;
 
     const insideChamber =
-
         position.x > 190 && position.x < 520;
 
-    // Record the input versions when this ion first enters the chamber.
-
     if (insideChamber && !ion.chamberEntered) {
-
         ion.chamberEntered = true;
-
         ion.phaseVersionAtEntry = phaseInputVersion;
-
         ion.poleVersionAtEntry = poleInputVersion;
-
     }
 
     if (insideChamber) {
-
         if (phaseInputVersion > ion.phaseVersionAtEntry) {
-
             ion.phaseInputSeen = true;
-
         }
 
         if (poleInputVersion > ion.poleVersionAtEntry) {
-
             ion.poleInputSeen = true;
-
         }
 
-        // A correct live phase/pole pairing focuses the ion immediately.
-
-        // This also allows the player to set the correct controls just
-
-        // before an ion reaches the chamber instead of missing its entry.
-
-        if (isCorrectPole()) {
-
+        if (!ion.wrongCombination && isCorrectPole()) {
             ion.controlValidated = true;
 
-        } else if (ion.phaseInputSeen && ion.poleInputSeen) {
-
-            // A deliberately completed but incorrect pairing is a mistake.
-
+        } else if (
+            !ion.wrongCombination &&
+            ion.phaseInputSeen &&
+            ion.poleInputSeen
+        ) {
             triggerWrongCombination(ion);
-
             return;
-
         }
 
-        if (ion.controlValidated) {
-
-            ion.focusCharge = Math.min(1.5, ion.focusCharge + dt * 1.5);
+        if (ion.controlValidated && !ion.wrongCombination) {
+            ion.focusCharge = Math.min(
+                1.5,
+                ion.focusCharge + dt * 1.5
+            );
 
             const pole = poles[activePole];
 
-            const pitchStrength = clamp(pole.pitch / 587, 0.5, 1);
+            const pitchStrength = clamp(
+                pole.pitch / 587,
+                0.5,
+                1
+            );
 
             ion.offsetVelocity +=
-
                 -ion.offset * 30 * pitchStrength * dt;
 
             ion.offsetVelocity *= Math.pow(0.62, dt * 60);
 
         } else {
-
-            // Without both controls, the ion drifts away from the
-
-            // centre line and can strike the chamber wall.
-
             ion.offsetVelocity +=
-
                 Math.sign(ion.offset || 1) * 18 * dt;
-
         }
-
     }
 
     ion.offsetVelocity *= Math.pow(0.90, dt * 60);
-
     ion.offset += ion.offsetVelocity * dt;
-
     ion.offset = clamp(ion.offset, -85, 85);
+
+    // Keep wrong ions deflected but alive until they reach the exit
+    // or collide with a dampener.
+    if (ion.wrongCombination) {
+        ion.offset = clamp(ion.offset, -55, 55);
+    }
 
     const wobble = Math.sin(ion.phase) * 1.5;
 
     ion.x = position.x;
-
     ion.y = position.y + ion.offset + wobble;
 
     ion.trail.push({ x: ion.x, y: ion.y });
-
     if (ion.trail.length > 12) ion.trail.shift();
 
-    // A correctly controlled ion is held near the centre. An
-
-    // uncontrolled ion can hit the chamber wall.
-
-    if (insideChamber && Math.abs(ion.offset) > 76) {
-
+    if (
+        insideChamber &&
+        Math.abs(ion.offset) > 76 &&
+        !ion.wrongCombination
+    ) {
         triggerWallMiss(ion);
-
         return;
-
     }
 
     if (ion.progress >= 1) {
-
         if (
-
+            !ion.wrongCombination &&
             ion.controlValidated &&
-
             ion.focusCharge >= 0.08 &&
-
             Math.abs(ion.offset) < 76
-
         ) {
-
             focused++;
 
             createCollectionBurst(ion.x, ion.y);
 
             for (let i = 0; i < 12; i++) {
-
                 particles.push({
-
                     x: 900,
-
                     y: 300,
-
                     vx: (Math.random() - 0.5) * 130,
-
                     vy: (Math.random() - 0.5) * 130,
-
                     life: 0.7
-
                 });
-
             }
 
             playTone(760, 0.22);
-
             ion.alive = false;
 
         } else {
-
-            // An ion without both valid controls strikes the tube wall.
-
-            // It is visibly deflected and never increases the counter.
-
-            triggerWallMiss(ion);
-
+            if (ion.wrongCombination) {
+                ion.alive = false;
+            } else {
+                triggerWallMiss(ion);
+            }
         }
-
     }
-
 }
 
 function updateDampeners(dt) {
