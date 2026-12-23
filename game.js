@@ -601,22 +601,23 @@ function updateDampeners(dt) {
 
             if (ion.delay > 0 || !ion.alive || ion.wallState) return;
 
-            // In Level 2, every ion is vulnerable: touching a moving
-
-            // plus dampener immediately ends the experiment.
+            // Correctly focused ions are immune.
+            if (
+                currentLevel === 2 &&
+                ion.controlValidated &&
+                !ion.wrongCombination
+            ) {
+                return;
+            }
 
             const dx = ion.x - d.x;
-
             const dy = ion.y - d.y;
 
             const distance = Math.hypot(dx, dy);
 
             if (
-
                 distance < d.radius + ion.radius + 5 &&
-
                 !ion.dampenerHits.includes(index)
-
             ) {
 
                 ion.dampenerHits.push(index);
@@ -625,10 +626,12 @@ function updateDampeners(dt) {
 
                 if (currentLevel === 2) {
 
-                    finishGame(false, "An ion touched a moving + acoustic dampener. Experiment failed.");
+                    finishGame(
+                        false,
+                        "An incorrect ion touched a moving + acoustic dampener. Experiment failed."
+                    );
 
                     return;
-
                 }
 
                 ion.offsetVelocity += Math.sign(dy || 1) * 55;
@@ -642,7 +645,6 @@ function updateDampeners(dt) {
     });
 
 }
-
 function updateCrystal(dt) {
 
     // Crystal-beam balancing has been replaced by focus stability.
