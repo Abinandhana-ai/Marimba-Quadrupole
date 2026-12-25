@@ -1,4 +1,3 @@
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -32,7 +31,7 @@ let alternateTimer = 0;
 let fieldPulse = 0;
 let phaseFlash = 0;
 
-// Player input versions: every ion requires a fresh phase and pole action.
+// Player input versions track whether the phase and pole have been selected.
 let phaseInputVersion = 0;
 let poleInputVersion = 0;
 let failurePending = false;
@@ -194,8 +193,8 @@ function spawnIon(delay = 0) {
         radius: 5,
         alive: true,
 
-        // Every ion needs a fresh phase input AND pole input
-        // while it is inside the quadrupole chamber.
+        // Previously selected phase and pole inputs are accepted when
+        // the ion reaches the quadrupole chamber.
         chamberEntered: false,
         phaseVersionAtEntry: 0,
         poleVersionAtEntry: 0,
@@ -317,11 +316,14 @@ function updateIon(ion, dt) {
     const insideChamber =
         position.x > 190 && position.x < 520;
 
-    // Record the input versions when this ion first enters the chamber.
+    // Previously selected controls are valid when the ion enters the chamber.
+    // The player does not need to repeat a correct selection at an exact moment.
     if (insideChamber && !ion.chamberEntered) {
         ion.chamberEntered = true;
         ion.phaseVersionAtEntry = phaseInputVersion;
         ion.poleVersionAtEntry = poleInputVersion;
+        ion.phaseInputSeen = phaseInputVersion > 0;
+        ion.poleInputSeen = poleInputVersion > 0;
     }
 
     if (insideChamber) {
