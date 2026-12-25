@@ -65,6 +65,8 @@ let beamTarget = 0;
 
 let crystalOffset = 0;
 
+let crystalOffsetVelocity = 0;
+
 let soundEnabled = true;
 
 let audioContext = null;
@@ -220,6 +222,8 @@ function resetLevel(level) {
     beamTarget = 0;
 
     crystalOffset = 0;
+
+    crystalOffsetVelocity = 0;
 
     activePole = 0;
 
@@ -646,17 +650,34 @@ function updateDampeners(dt) {
 
 }
 function updateCrystal(dt) {
+    if (currentLevel < 2) {
+        beamAngle = 0;
+        beamTarget = 0;
+        crystalOffset = 0;
+        crystalOffsetVelocity = 0;
+        return;
+    }
 
-    // Crystal-beam balancing has been replaced by focus stability.
+    // Smoothly move the beam towards the player's target angle.
+    beamAngle += (beamTarget - beamAngle) * Math.min(1, dt * 4);
 
-    // Keep the legacy values neutral so the existing HUD remains safe.
+    // Gravity moves the crystal along the tilted beam.
+    const gravityForce = Math.sin(beamAngle) * 95;
 
-    beamAngle = 0;
+    crystalOffsetVelocity += gravityForce * dt;
+    crystalOffsetVelocity *= Math.pow(0.985, dt * 60);
 
-    beamTarget = 0;
+    crystalOffset += crystalOffsetVelocity * dt;
 
-    crystalOffset = 0;
+    // Keep the crystal inside the visible beam area.
+    if (Math.abs(crystalOffset) > 65) {
+        finishGame(
+            false,
+            "The crystal slipped off the tilting beam. Balance the beam carefully and retry."
+        );
+    }
 
+    crystalOffset = clamp(crystalOffset, -75, 75);
 }
 
 function updateParticles(dt) {
@@ -1272,73 +1293,92 @@ function drawDampeners() {
 }
 
 function drawCrystalBeam() {
+    if (currentLevel < 2) return;
 
-    // Replaces the old tilting-beam mini-game with a live focus
+    const centerX = 770;
+    const centerY = 445;
+    const beamLength = 150;
 
-    // stability display while keeping the original render call.
-
-    const x = 770;
-
-    const y = 445;
-
-    const barWidth = 170;
-
-    const fillWidth = barWidth * clamp(stability / 100, 0, 1);
+    const balance = clamp(
+        100 - (Math.abs(crystalOffset) / 65) * 100,
+        0,
+        100
+    );
 
     ctx.save();
 
-    ctx.fillStyle = "#10283a";
+    // Beam platform.
+    ctx.translate(centerX, centerY);
+    ctx.rotate(beamAngle);
 
-    ctx.strokeStyle = "#56758a";
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = "#e9bd71";
 
-    ctx.lineWidth = 2;
-
-    ctx.beginPath();
-
-    ctx.roundRect(x - 90, y - 35, 180, 72, 10);
-
-    ctx.fill();
-
-    ctx.stroke();
-
-    ctx.fillStyle = "#d5e5ed";
-
-    ctx.font = "11px Orbitron";
-
-    ctx.textAlign = "center";
-
-    ctx.fillText("FOCUS STABILITY", x, y - 12);
-
-    ctx.fillStyle = "#243d50";
-
-    ctx.fillRect(x - barWidth / 2, y + 1, barWidth, 12);
-
-    const stabilityColor =
-
-        stability > 55 ? "#80e7a5" :
-
-        stability > 25 ? "#e9bd71" : "#ff626f";
-
-    ctx.fillStyle = stabilityColor;
-
-    ctx.shadowBlur = 12;
-
-    ctx.shadowColor = stabilityColor;
-
-    ctx.fillRect(x - barWidth / 2, y + 1, fillWidth, 12);
+    ctx.fillStyle = "#d5b16c";
+    ctx.fillRect(-beamLength / 2, -5, beamLength, 10);
 
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = "#b8cbd8";
+    // Beam supports.
+    ctx.fillStyle = "#58758b";
+    ctx.fillRect(-5, 5, 10, 25);
 
-    ctx.font = "10px Rajdhani";
+    ctx.fillStyle = "#9bb6c8";
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
 
-    ctx.fillText(`${Math.round(stability)}%`, x, y + 29);
+    // Crystal payload.
+    ctx.save();
+    ctx.translate(crystalOffset, -17);
+
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = "#72e6ff";
+
+    ctx.fillStyle = "#8cecff";
+    ctx.beginPath();
+    ctx.moveTo(0, -15);
+    ctx.lineTo(12, -3);
+    ctx.lineTo(8, 12);
+    ctx.lineTo(-8, 12);
+    ctx.lineTo(-12, -3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#e1fbff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     ctx.restore();
 
-}
+    ctx.restore();
 
+    // Balance information.
+    ctx.fillStyle = "#d5e5ed";
+    ctx.font = "11px Orbitron";
+    ctx.textAlign = "center";
+    ctx.fillText("CRYSTAL BALANCE", centerX, 395);
+
+    ctx.fillStyle = "#243d50";
+    ctx.fillRect(centerX - 75, 485, 150, 9);
+
+    const balanceColor =
+        balance > 60 ? "#80e7a5" :
+        balance > 25 ? "#e9bd71" : "#ff626f";
+
+    ctx.fillStyle = balanceColor;
+    ctx.fillRect(centerX - 75, 485, 150 * balance / 100, 9);
+
+    ctx.fillStyle = "#b8cbd8";
+    ctx.font = "10px Rajdhani";
+    ctx.fillText(
+        `BEAM ${Math.round(beamAngle * 57.2958)}°`,
+        centerX,
+        510
+    );
+
+    ctx.restore();
+}
 function drawParticles() {
 
     particles.forEach(p => {
@@ -1835,35 +1875,23 @@ mainBtn.addEventListener("click", startGame);
 
 // Keyboard controls.
 
-window.addEventListener("keydown", event => {
-
-    if (event.code === "Space") {
-
-        event.preventDefault();
-
-        if (!event.repeat) {
-
-            alternateField();
-
+    // Crystal beam balancing controls.
+    if (
+        currentLevel >= 2 &&
+        running &&
+        !paused &&
+        !gameOver
+    ) {
+        if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+            event.preventDefault();
+            beamTarget = clamp(beamTarget - 0.045, -0.38, 0.38);
         }
 
-        return;
-
+        if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+            event.preventDefault();
+            beamTarget = clamp(beamTarget + 0.045, -0.38, 0.38);
+        }
     }
-
-    if (event.key >= "1" && event.key <= "4") {
-
-        selectPole(Number(event.key) - 1);
-
-    }
-
-    if (event.key.toLowerCase() === "p") {
-
-        togglePause();
-
-    }
-
-});
 
 // Mouse controls.
 
